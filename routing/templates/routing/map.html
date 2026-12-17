@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimal Fuel Route Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+        #header {
+            padding: 12px 18px;
+            background: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+            font-size: 14px;
+        }
+        #header strong { color: #38bdf8; }
+        #map { width: 100%; height: calc(100vh - 48px); }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <span><strong>Route:</strong> {{ start_name }} &rarr; {{ finish_name }}</span>
+        <span><strong>Distance:</strong> {{ distance_miles }} mi</span>
+        <span><strong>Stops:</strong> {{ stop_count }}</span>
+        <span><strong>Fuel:</strong> {{ total_gallons }} gal</span>
+        <span><strong>Total Cost:</strong> ${{ total_fuel_cost_usd }}</span>
+    </div>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const data = {{ route_json|safe }};
+        const map = L.map("map");
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 18,
+            attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+
+        const latLngs = data.route.geometry.coordinates.map(c => [c[1], c[0]]);
+        const routeLine = L.polyline(latLngs, { color: "#2563eb", weight: 4 }).addTo(map);
+        map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+
+        L.circleMarker([data.start.lat, data.start.lon], {
+            radius: 8,
+            color: "#15803d",
+            fillColor: "#22c55e",
+            fillOpacity: 1
+        }).addTo(map).bindPopup("<strong>Start:</strong> " + data.start.resolved_name);
+
+        L.circleMarker([data.finish.lat, data.finish.lon], {
+            radius: 8,
+            color: "#b91c1c",
+            fillColor: "#ef4444",
+            fillOpacity: 1
+        }).addTo(map).bindPopup("<strong>Finish:</strong> " + data.finish.resolved_name);
+
+        data.fuel_stops.forEach(stop => {
+            const popup =
+                "<strong>Stop #" + stop.stop_number + ": " + stop.name + "</strong><br>" +
+                stop.address + ", " + stop.city + ", " + stop.state + "<br>" +
+                "Mile: " + stop.mile_marker + " | Price: $" + stop.retail_price_usd + "/gal<br>" +
+                "Purchased: " + stop.gallons_purchased + " gal ($" + stop.stop_cost_usd + ")";
+            L.marker([stop.lat, stop.lon]).addTo(map).bindPopup(popup);
+        });
+    </script>
+</body>
+</html>
