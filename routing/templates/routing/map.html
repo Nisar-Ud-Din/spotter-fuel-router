@@ -31,8 +31,9 @@
     </div>
     <div id="map"></div>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script id="route-data" type="application/json">{{ route_json|safe }}</script>
     <script>
-        const data = {{ route_json|safe }};
+        const data = JSON.parse(document.getElementById("route-data").textContent);
         const map = L.map("map");
         L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
             subdomains: "abcd",
