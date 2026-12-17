@@ -35,10 +35,9 @@
     <script>
         const data = JSON.parse(document.getElementById("route-data").textContent);
         const map = L.map("map");
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-            subdomains: "abcd",
-            maxZoom: 19,
-            attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 18,
+            attribution: "Tiles &copy; Esri"
         }).addTo(map);
 
         const latLngs = data.route.geometry.coordinates.map(c => [c[1], c[0]]);
